@@ -1,17 +1,54 @@
 const form = document.getElementById('expenseForm');
 const expenseList = document.getElementById('expenseList');
 
-let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+const CATEGORIES = ['Food', 'Transport', 'Entertainment', 'Other'];
+const PAYMENT_METHODS = ['Cash', 'Credit Card', 'Debit Card', 'UPI'];
+const MAX_AMOUNT = 1000000000;
+
+let expenses = loadExpenses();
 
 displayExpenses();
 
+function isValidExpense(expense) {
+    return expense !== null
+        && typeof expense === 'object'
+        && typeof expense.amount === 'number'
+        && Number.isFinite(expense.amount)
+        && expense.amount > 0
+        && expense.amount <= MAX_AMOUNT
+        && CATEGORIES.includes(expense.category)
+        && PAYMENT_METHODS.includes(expense.paymentMethod);
+}
+
+function loadExpenses() {
+    let stored;
+    try {
+        stored = JSON.parse(localStorage.getItem('expenses'));
+    } catch (err) {
+        return [];
+    }
+    if (!Array.isArray(stored)) {
+        return [];
+    }
+    return stored
+        .map(entry => ({
+            amount: Number(entry && entry.amount),
+            category: entry && entry.category,
+            paymentMethod: entry && entry.paymentMethod
+        }))
+        .filter(isValidExpense);
+}
+
 form.addEventListener('submit', function (e) {
     e.preventDefault();
-    const amount = document.getElementById('expenseAmount').value;
+    const amount = Number(document.getElementById('expenseAmount').value);
     const category = document.getElementById('expenseCategory').value;
     const paymentMethod = document.getElementById('PaymentMethod').value;
 
     const expense = { amount, category, paymentMethod };
+    if (!isValidExpense(expense)) {
+        return;
+    }
     expenses.push(expense);
     localStorage.setItem('expenses', JSON.stringify(expenses));
     form.reset();
@@ -24,7 +61,11 @@ function displayExpenses() {
     expenses.forEach((expense, index) => {
         const li = document.createElement('li');
         li.className = "list-group-item ";
-        li.innerHTML = `<span><strong>Amount:</strong>   ${expense.amount}</span> | <span><strong>Category:</strong> ${expense.category}</span> | <span><strong>Payment Method:</strong> ${expense.paymentMethod}</span>`;
+        appendField(li, 'Amount:', String(expense.amount));
+        li.appendChild(document.createTextNode(' | '));
+        appendField(li, 'Category:', expense.category);
+        li.appendChild(document.createTextNode(' | '));
+        appendField(li, 'Payment Method:', expense.paymentMethod);
 
         const deleteBtn = document.createElement('button');
         deleteBtn.className = "btn btn-outline-primary btn-sm float-end";
@@ -46,6 +87,15 @@ function displayExpenses() {
         
 
     });
+}
+
+function appendField(li, label, value) {
+    const span = document.createElement('span');
+    const strong = document.createElement('strong');
+    strong.textContent = label;
+    span.appendChild(strong);
+    span.appendChild(document.createTextNode(` ${value}`));
+    li.appendChild(span);
 }
 
 function deleteExpense(index) {

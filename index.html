@@ -5,9 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+
     <title>Expense Tracker</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -22,7 +26,8 @@
             class="d-flex flex-wrap gap-3 align-items-center mt-5 box py-4 px-2 shadow border rounded-3 border-3 border-secondary"
             id="expenseForm">
             <label for="expenseAmount" class="form-label">Expense Amount:</label>
-            <input type="number" id="expenseAmount" class="form-control" style="width: 128px;"required>
+            <input type="number" id="expenseAmount" class="form-control" style="width: 128px;" min="0.01" max="1000000000"
+                step="0.01" required>
             <label for="expenseCategory" class="form-label">Expense Category:</label>
             <select id="expenseCategory" class="form-select" style="width: 128px;"required>
                 <option value="" selected disabled hidden>Select </option>
@@ -62,8 +67,9 @@
 
 
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
+        crossorigin="anonymous"></script>
 
     <script src="script.js"></script>
 
